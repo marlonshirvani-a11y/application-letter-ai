@@ -7,10 +7,101 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body data-theme="light">
-
   <!-- Toast-Benachrichtigungen (ersetzen störende Browser-Popups) -->
   <div id="toastContainer" class="toast-container no-print" aria-live="polite"></div>
+  <!-- Bewerbungs-Assistent: Modus-Wahl (ohne Key / lokale KI / API-Key), Autofill & Formular -->
+<section id="studioHelper" aria-label="Bewerbungs-Assistent">
+  <h2>Bewerbungs-Generator &amp; Schnellstart</h2>
 
+  <!-- 1. Modus-Auswahl -->
+  <div class="mode-box">
+    <label for="generatorMode"><strong>Generator-Modus wählen:</strong></label>
+    <select id="generatorMode">
+      <option value="template" selected>1. Ohne API-Key – Lokaler Vorlagen-Generator (sofort &amp; kostenlos)</option>
+      <option value="local-ai">2. Ohne API-Key – Lokale Browser-KI (experimentell / WebGPU)</option>
+      <option value="api-key">3. Mit eigenem Gemini API-Key (optional)</option>
+    </select>
+  </div>
+
+  <!-- 2. Optionales Feld für eigenen API-Key (standardmäßig ausgeblendet) -->
+  <div id="apiKeyWrapper" class="api-key-box" hidden>
+    <label for="geminiApiKey">Gemini API-Key:</label>
+    <input
+      type="password"
+      id="geminiApiKey"
+      placeholder="API-Key hier eingeben (nur für diese Sitzung)"
+      autocomplete="off"
+    />
+    <small>Hinweis: Für öffentliche Seiten empfiehlt sich statt eines Keys im Browser ein eigener Server/Proxy.</small>
+  </div>
+
+  <!-- 3. Autofill-Buttons für schnelles Ausfüllen -->
+  <div class="autofill-bar">
+    <span><strong>Autofill-Beispiele:</strong></span>
+    <button type="button" data-autofill="praktikum">Schülerpraktikum</button>
+    <button type="button" data-autofill="ausbildung">Ausbildung IT</button>
+    <button type="button" data-autofill="minijob">Nebenjob / Minijob</button>
+  </div>
+
+  <!-- 4. Eingabeformular mit Vorschlagsliste (datalist) -->
+  <form id="applicationHelperForm">
+    <label for="applicantName">Dein Name:</label>
+    <input
+      type="text"
+      id="applicantName"
+      placeholder="z. B. Alex Muster"
+      autocomplete="name"
+    />
+
+    <label for="targetRole">Gewünschte Stelle:</label>
+    <input
+      type="text"
+      id="targetRole"
+      list="roleSuggestions"
+      placeholder="z. B. Praktikum Mediendesign"
+      required
+    />
+    <datalist id="roleSuggestions">
+      <option value="Schülerpraktikum im Büro"></option>
+      <option value="Ausbildung zum Fachinformatiker"></option>
+      <option value="Nebenjob im Einzelhandel"></option>
+      <option value="Werkstudent Webentwicklung"></option>
+    </datalist>
+
+    <label for="targetCompany">Unternehmen:</label>
+    <input
+      type="text"
+      id="targetCompany"
+      placeholder="z. B. Muster GmbH"
+      required
+    />
+
+    <label for="keyStrengths">Stärken (mit Komma trennen):</label>
+    <input
+      type="text"
+      id="keyStrengths"
+      placeholder="z. B. zuverlässig, teamfähig, lernbereit"
+      required
+    />
+
+    <label for="writingStyle">Tonfall:</label>
+    <select id="writingStyle">
+      <option value="modern" selected>Modern &amp; freundlich</option>
+      <option value="klassisch">Klassisch &amp; formell</option>
+      <option value="kreativ">Kreativ &amp; locker</option>
+    </select>
+
+    <button type="submit">Anschreiben generieren</button>
+  </form>
+
+  <!-- 5. Statusanzeige und Textausgabe -->
+  <p id="statusMessage" role="status"></p>
+  <textarea
+    id="generatedOutput"
+    rows="13"
+    placeholder="Hier erscheint dein fertiges Anschreiben..."
+  ></textarea>
+</section>
   <!-- =========================================================
        ONBOARDING-WIZARD (komplett leer beim ersten Start)
        ========================================================= -->
