@@ -2021,3 +2021,204 @@ document.addEventListener("DOMContentLoaded", () => {
     openEmptyOnboarding();
   }
 });
+// Konfigurierbare Autofill-Vorlagen (einfach um eigene Profile ergänzbar)
+const APPLICATION_PROFILES = {
+  praktikum: {
+    targetRole: "Schülerpraktikum im Büro",
+    targetCompany: "Muster GmbH",
+    keyStrengths: "zuverlässig, organisiert, lernbereit",
+    writingStyle: "modern"
+  },
+  ausbildung: {
+    targetRole: "Ausbildung zum Fachinformatiker",
+    targetCompany: "TechSolutions AG",
+    keyStrengths: "analytisch, technikbegeistert, teamfähig",
+    writingStyle: "klassisch"
+  },
+  minijob: {
+    targetRole: "Nebenjob im Einzelhandel",
+    targetCompany: "Stadtladen GmbH",
+    keyStrengths: "freundlich, flexibel, pünktlich",
+    writingStyle: "modern"
+  }
+};
+
+// Formatiert eine Liste von Stärken sprachlich sauber (z. B. "A, B und C")
+function formatStrengthsForText(rawText) {
+  const parts = rawText
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+
+  if (parts.length === 0) return "Zuverlässigkeit und Lernbereitschaft";
+  if (parts.length === 1) return parts[0];
+  return `${parts.slice(0, -1).join(", ")} und ${parts[parts.length - 1]}`;
+}
+
+// Erstellt lokal (ohne API-Key und ohne Netzwerkaufruf) ein Anschreiben
+function createTemplateLetter({ applicantName, targetRole, targetCompany, keyStrengths, writingStyle }) {
+  const name = applicantName || "[Dein Name]";
+  const role = targetRole || "[Gewünschte Stelle]";
+  const company = targetCompany || "[Unternehmen]";
+  const strengths = formatStrengthsForText(keyStrengths);
+
+  const openings = {
+    modern: `mit großem Interesse bin ich auf die Position als ${role} bei ${company} aufmerksam geworden. Gerne möchte ich mit meinem Engagement und meiner Motivation bei Ihnen einsteigen.`,
+    klassisch: `hiermit bewerbe ich mich um die ausgeschriebene Stelle als ${role} bei ${company}.`,
+    kreativ: `warum ich gut zu ${company} passe? Die Aufgabe als ${role} spricht mich direkt an und ich habe große Lust, neue Ideen praktisch umzusetzen.`
+  };
+
+  const closings = {
+    modern: "Ich freue mich darauf, Sie und Ihr Team in einem persönlichen Gespräch kennenzulernen.",
+    klassisch: "Über eine Einladung zu einem persönlichen Vorstellungsgespräch freue ich mich sehr.",
+    kreativ: "Lassen Sie uns gerne unverbindlich ins Gespräch kommen – ich freue mich auf Ihre Rückmeldung!"
+  };
+
+  return [
+    `Betreff: Bewerbung als ${role}`,
+    "",
+    "Sehr geehrte Damen und Herren,",
+    "",
+    openings[writingStyle] || openings.modern,
+    "",
+    `Zu meinen besonderen Stärken zählen ${strengths}. Ich arbeite mich zügig in neue Aufgaben ein und lege Wert auf eine verlässliche Zusammenarbeit.`,
+    "",
+    closings[writingStyle] || closings.modern,
+    "",
+    "Mit freundlichen Grüßen",
+    name
+  ].join("\n");
+}
+
+// Platzhalter für lokale Browser-KI (z. B. WebLLM / Transformers.js im Browser)
+async function createLocalBrowserAiLetter(payload, setStatus) {
+  const hasWebGpu = typeof navigator !== "undefined" && "gpu" in navigator;
+  if (!hasWebGpu) {
+    setStatus("Dein Browser unterstützt kein WebGPU für lokale Browser-KI. Nutze den lokalen Vorlagen-Generator oder Modus 3.");
+    return createTemplateLetter(payload);
+  }
+
+  setStatus("Lokale Browser-KI ist als Modul vorbereitet – aktuell wird der sofortige Vorlagen-Text ausgegeben.");
+  // Hier kannst du später dein WebGPU/WebLLM-Modell anbinden, ohne einen Cloud-API-Key zu benötigen.
+  return createTemplateLetter(payload);
+}
+
+// Ruft die Gemini API auf, wenn der Nutzer einen eigenen API-Key hinterlegt hat
+async function createGeminiLetterWithKey(payload, apiKey, setStatus) {
+  if (!apiKey) {
+    setStatus("Kein API-Key eingegeben – stattdessen wurde der lokale Vorlagen-Generator verwendet.");
+    return createTemplateLetter(payload);
+  }
+
+  setStatus("Sende Anfrage an die Gemini API...");
+
+  const prompt = [
+    "Schreibe ein präzises, professionelles Bewerbungsanschreiben auf Deutsch.",
+    `Absender: ${payload.applicantName || "[Dein Name]"}`,
+    `Stelle: ${payload.targetRole}`,
+    `Unternehmen: ${payload.targetCompany}`,
+    `Stärken: ${payload.keyStrengths}`,
+    `Tonfall: ${payload.writingStyle}`
+  ].join("\n");
+
+  // Hinweis: Modellnamen und Endpunkte bei Bedarf an deine aktuelle API-Version anpassen.
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }]
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error(`API-Antwort mit Status ${response.status}`);
+  }
+
+  const result = await response.json();
+  const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) {
+    throw new Error("Keine Textantwort von der API erhalten.");
+  }
+
+  setStatus("Anschreiben erfolgreich mit Gemini erstellt.");
+  return text.trim();
+}
+
+// Initialisiert UI-Events, Autofill und Formularverarbeitung
+function setupApplicationAssistant() {
+  const modeSelect = document.getElementById("generatorMode");
+  const apiKeyWrapper = document.getElementById("apiKeyWrapper");
+  const apiKeyInput = document.getElementById("geminiApiKey");
+  const form = document.getElementById("applicationHelperForm");
+  const output = document.getElementById("generatedOutput");
+  const statusEl = document.getElementById("statusMessage");
+
+  if (!modeSelect || !form || !output) return;
+
+  const setStatus = (msg) => {
+    if (statusEl) statusEl.textContent = msg;
+  };
+
+  // Blendet das API-Key-Feld nur im Modus "api-key" ein
+  const syncModeUi = () => {
+    const isApiKeyMode = modeSelect.value === "api-key";
+    if (apiKeyWrapper) apiKeyWrapper.hidden = !isApiKeyMode;
+    setStatus(
+      modeSelect.value === "template"
+        ? "Modus 1 aktiv: Läuft komplett ohne API-Key im Browser."
+        : modeSelect.value === "local-ai"
+          ? "Modus 2 aktiv: Prüft WebGPU für lokale Browser-KI ohne API-Key."
+          : "Modus 3 aktiv: Nutzt deinen eingegebenen Gemini API-Key."
+    );
+  };
+
+  modeSelect.addEventListener("change", syncModeUi);
+  syncModeUi();
+
+  // Autofill-Buttons verdrahten
+  document.querySelectorAll("[data-autofill]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const key = button.getAttribute("data-autofill");
+      const profile = APPLICATION_PROFILES[key];
+      if (!profile) return;
+
+      document.getElementById("targetRole").value = profile.targetRole;
+      document.getElementById("targetCompany").value = profile.targetCompany;
+      document.getElementById("keyStrengths").value = profile.keyStrengths;
+      document.getElementById("writingStyle").value = profile.writingStyle;
+      setStatus(`Autofill „${key}“ wurde eingefügt.`);
+    });
+  });
+
+  // Formular absenden
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const payload = {
+      applicantName: document.getElementById("applicantName")?.value.trim() || "",
+      targetRole: document.getElementById("targetRole")?.value.trim() || "",
+      targetCompany: document.getElementById("targetCompany")?.value.trim() || "",
+      keyStrengths: document.getElementById("keyStrengths")?.value.trim() || "",
+      writingStyle: document.getElementById("writingStyle")?.value || "modern"
+    };
+
+    try {
+      if (modeSelect.value === "template") {
+        output.value = createTemplateLetter(payload);
+        setStatus("Anschreiben lokal ohne API-Key erstellt.");
+      } else if (modeSelect.value === "local-ai") {
+        output.value = await createLocalBrowserAiLetter(payload, setStatus);
+      } else if (modeSelect.value === "api-key") {
+        const key = apiKeyInput?.value.trim() || "";
+        output.value = await createGeminiLetterWithKey(payload, key, setStatus);
+      }
+    } catch (error) {
+      setStatus(`Fehler: ${error.message}. Fallback auf lokalen Vorlagen-Generator.`);
+      output.value = createTemplateLetter(payload);
+    }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", setupApplicationAssistant);
