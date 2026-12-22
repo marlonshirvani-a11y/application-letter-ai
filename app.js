@@ -123,6 +123,370 @@ function createEmptyState() {
 
 const $ = (id) => document.getElementById(id);
 
+const UI_LANGUAGE_KEY = "bewerbung_studio_language_v1";
+const UI_TRANSLATIONS_EN = {
+  "Ersteinrichtung": "Getting started",
+  "Willkommen im Bewerbungs-Studio": "Welcome to Application Studio",
+  "Fülle dein Profil einmalig aus. Alle Angaben bleiben ausschließlich lokal in deinem Browser.": "Set up your profile once. All details stay in your browser.",
+  "Schritt 1 von 3 – Persönliche Daten": "Step 1 of 3 – Personal details",
+  "Schritt 2 von 3 – Schule, Erfahrung & Stärken": "Step 2 of 3 – Education, experience & skills",
+  "Schritt 3 von 3 – Interessen & KI-Optionen": "Step 3 of 3 – Interests & AI options",
+  "Vollständiger Name *": "Full name *",
+  "Gesuchte Bewerbungsart": "Application type",
+  "Praktikum": "Internship",
+  "Ausbildung": "Apprenticeship",
+  "Ferienjob": "Holiday job",
+  "Schüler- / Nebenjob": "Student / part-time job",
+  "Freiwilliges Soziales Jahr (FSJ)": "Voluntary social year",
+  "Festanstellung": "Full-time position",
+  "Geburtsdatum (optional)": "Date of birth (optional)",
+  "E-Mail-Adresse *": "Email address *",
+  "Telefonnummer (optional)": "Phone number (optional)",
+  "Straße & Hausnummer (optional)": "Street and number (optional)",
+  "PLZ & Ort (optional)": "Postal code and city (optional)",
+  "Aktuelle Schule / Klasse / Zweig oder Status *": "Current school / grade / status *",
+  "Gewünschter Zeitraum & Modell (optional)": "Preferred period and arrangement (optional)",
+  "Bisherige Erfahrungen / Praktika / Projekte": "Previous experience / internships / projects",
+  "Kenntnisse (Komma-getrennt)": "Skills (comma-separated)",
+  "Sprachen (Komma-getrennt)": "Languages (comma-separated)",
+  "Ehrenamt / Hobbys / Stärken": "Volunteering / hobbies / strengths",
+  "Besondere Interessen (werden von der KI an jede Firma angepasst)": "Interests (tailored to each company by AI)",
+  "Übliche Anhänge": "Typical attachments",
+  "Optional – KI-Funktion aktivieren:": "Optional – enable AI features:",
+  "Gemini API-Key (optional)": "Gemini API key (optional)",
+  "Gemini-Modellname": "Gemini model",
+  "API-Key lokal in diesem Browser merken (auf geteilten Geräten besser auslassen)": "Remember API key in this browser (not recommended on shared devices)",
+  "← Zurück": "← Back",
+  "Weiter →": "Next →",
+  "Profil speichern & starten ✓": "Save profile & start ✓",
+  "Bewerbungs-Studio": "Application Studio",
+  "KI-Anschreiben, E-Mail-Recherche & Lebenslauf-Builder": "AI cover letters, email research & resume builder",
+  "Offline-Vorlage": "Offline template",
+  "Bewerbungs-Generator & Schnellstart": "Application generator & quick start",
+  "Bereiche": "Sections",
+  "Generator-Modus wählen:": "Choose generator mode:",
+  "1. Ohne API-Key – Lokaler Vorlagen-Generator (sofort & kostenlos)": "1. No API key – Local template generator (free)",
+  "2. Ohne API-Key – Lokale Browser-KI (experimentell / WebGPU)": "2. No API key – Local browser AI (experimental / WebGPU)",
+  "3. Mit eigenem Gemini API-Key (optional)": "3. Use your own Gemini API key (optional)",
+  "Gemini API-Key:": "Gemini API key:",
+  "API-Key hier eingeben (nur für diese Sitzung)": "Enter API key here (this session only)",
+  "Hinweis: Für öffentliche Seiten empfiehlt sich statt eines Keys im Browser ein eigener Server/Proxy.": "Tip: For public sites, use your own server/proxy instead of exposing a browser key.",
+  "Autofill-Beispiele:": "Quick-fill examples:",
+  "Schülerpraktikum": "Student internship",
+  "Ausbildung IT": "IT apprenticeship",
+  "Nebenjob / Minijob": "Part-time job",
+  "Dein Name:": "Your name:",
+  "z. B. Alex Muster": "e.g. Alex Smith",
+  "Gewünschte Stelle:": "Desired position:",
+  "z. B. Praktikum Mediendesign": "e.g. media design internship",
+  "Unternehmen:": "Company:",
+  "Stärken (mit Komma trennen):": "Strengths (comma-separated):",
+  "z. B. zuverlässig, teamfähig, lernbereit": "e.g. reliable, collaborative, eager to learn",
+  "Tonfall:": "Tone:",
+  "Modern & freundlich": "Modern & friendly",
+  "Klassisch & formell": "Classic & formal",
+  "Kreativ & locker": "Creative & casual",
+  "Anschreiben generieren": "Generate cover letter",
+  "Hier erscheint dein fertiges Anschreiben...": "Your finished cover letter will appear here...",
+  "✍️ Anschreiben": "✍️ Cover letter",
+  "📄 Lebenslauf": "📄 Resume",
+  "🗂️ Verlauf": "🗂️ History",
+  "⚙️ Profil & KI": "⚙️ Profile & AI",
+  "1. Unternehmen & Ziel": "1. Company & position",
+  "Felder leeren": "Clear fields",
+  "Name des Unternehmens *": "Company name *",
+  "Abteilung / Rolle (optional)": "Department / role (optional)",
+  "Ort / Standort (optional)": "City / location (optional)",
+  "Anrede": "Salutation",
+  "Damen und Herren": "Dear Sir or Madam",
+  "Frau ...": "Ms ...",
+  "Herr ...": "Mr ...",
+  "Per „Du“ (Start-up)": "Informal (startup)",
+  "Name Ansprechpartner (optional)": "Contact name (optional)",
+  "Freundlich & authentisch": "Friendly & authentic",
+  "Modern & engagiert": "Modern & enthusiastic",
+  "Kurz & auf den Punkt": "Brief & direct",
+  "Länge": "Length",
+  "Kurz (~150 Wörter)": "Short (~150 words)",
+  "Standard (~230 Wörter)": "Standard (~230 words)",
+  "Ausführlich (~310 Wörter)": "Detailed (~310 words)",
+  "Persönlicher Bezug / Warum diese Firma? (optional)": "Personal connection / Why this company? (optional)",
+  "Stellenanzeige / Text von der Website (optional)": "Job listing / website text (optional)",
+  "✨ Bewerbung & E-Mail generieren": "✨ Generate cover letter & email",
+  "Tipp: Im Eingabefeld kannst du auch Strg + Enter drücken.": "Tip: Press Ctrl + Enter in a field to generate.",
+  "Tipp: Im Eingabefeld kannst du auch": "Tip: You can also press",
+  "drücken.": "to generate.",
+  "Strg + Enter": "Ctrl + Enter",
+  "2. Dein Ergebnis": "2. Your result",
+  "Bewerbungs- / Kontakt-E-Mail": "Application / contact email",
+  "Wird mit KI-Key automatisch gesucht ...": "Searched automatically when using an AI key...",
+  "Wird automatisch erstellt ...": "Generated automatically...",
+  "Starte links die Generierung – hier erscheint dein individuelles Anschreiben.": "Generate on the left to see your cover letter here.",
+  "0 Wörter": "0 words",
+  "Wörter": "words",
+  "Kopieren": "Copy",
+  "Quellen prüfen:": "Check sources:",
+  "Betreffzeile": "Subject line",
+  "Anschreiben (jederzeit frei bearbeitbar)": "Cover letter (editable)",
+  "KI-Feinschliff:": "AI refinement:",
+  "Menschlicher": "More natural",
+  "Formeller": "More formal",
+  "Kürzer": "Shorter",
+  "Mehr Firmenbezug": "More company-specific",
+  "Korrekturlesen": "Proofread",
+  "↩ Rückgängig": "↩ Undo",
+  "Text kopieren": "Copy text",
+  "In E-Mail-App": "Open email app",
+  "Als PDF drucken": "Print as PDF",
+  "Im Verlauf sichern": "Save to history",
+  "Design & Kopfzeile": "Design & heading",
+  "Layout": "Layout",
+  "Modern (zweispaltig)": "Modern (two-column)",
+  "Klassisch (einspaltig)": "Classic (one-column)",
+  "Akzentfarbe": "Accent color",
+  "Untertitel / Ziel (z. B. Schüler der 11. Klasse)": "Subtitle / objective (e.g. 11th-grade student)",
+  "Bewerbungsfoto (JPG/PNG/WebP, bleibt lokal & wird komprimiert)": "Photo (JPG/PNG/WebP, stored locally and compressed)",
+  "Entfernen": "Remove",
+  "Kurzprofil / Über mich (optional)": "Summary / About me (optional)",
+  "✨ KI formulieren": "✨ Draft with AI",
+  "Schulbildung": "Education",
+  "Kontakt": "Contact",
+  "Praktika, Jobs & Projekte": "Internships, jobs & projects",
+  "Kenntnisse & IT": "Skills & IT",
+  "Sprachen": "Languages",
+  "Ehrenamt, Hobbys & Zertifikate": "Volunteering, hobbies & certificates",
+  "Optional: Lebenslauf auf Ziel-Firma optimieren": "Optional: Tailor resume to a company",
+  "✨ KI optimieren": "✨ Optimize with AI",
+  "Die KI überarbeitet dein Kurzprofil und deine Tätigkeits-Stichpunkte sauber und fehlerfrei.": "AI will polish your summary and experience descriptions.",
+  "Live-A4-Vorschau": "Live A4 preview",
+  "(zieht Kontaktdaten aus deinem Profil)": "(uses contact details from your profile)",
+  "HTML speichern": "Save HTML",
+  "🖨️ Als PDF drucken": "🖨️ Print as PDF",
+  "+ Station": "+ Entry",
+  "+ Kenntnis": "+ Skill",
+  "+ Sprache": "+ Language",
+  "Gesamt": "Total",
+  "Abgesendet": "Sent",
+  "Rückmeldungen": "Replies",
+  "Zusagen": "Offers",
+  "Bewerbungs-Verlauf": "Application history",
+  "Alle Status": "All statuses",
+  "Entwurf": "Draft",
+  "Antwort": "Reply",
+  "Zusage": "Offer",
+  "Absage": "Rejection",
+  "CSV-Export": "Export CSV",
+  "Alle löschen": "Delete all",
+  "Persönliches Profil": "Personal profile",
+  "Bewerbungsart": "Application type",
+  "Geburtsdatum": "Date of birth",
+  "Telefonnummer": "Phone number",
+  "Straße & Hausnummer": "Street and number",
+  "PLZ & Ort": "Postal code and city",
+  "Schule / Klasse / Zweig oder Status *": "School / grade / status *",
+  "Zeitraum & Modell": "Period and arrangement",
+  "Bisherige Erfahrungen / Praktika": "Previous experience / internships",
+  "Kenntnisse": "Skills",
+  "Interessen (werden an Firmen angepasst)": "Interests (tailored to companies)",
+  "Erwähnte Anhänge": "Attachments to mention",
+  "Profil speichern": "Save profile",
+  "KI-Einstellungen (Gemini API)": "AI settings (Gemini API)",
+  "API-Key (bleibt lokal – niemals auf GitHub hochladen!)": "API key (stored locally – never upload to GitHub!)",
+  "API-Key lokal in diesem Browser speichern": "Store API key in this browser",
+  "Modellname (in Google AI Studio prüfbar)": "Model (check Google AI Studio)",
+  "KI-Einstellungen speichern": "Save AI settings",
+  "Verbindung testen": "Test connection",
+  "Backup & Datenschutz": "Backup & privacy",
+  "Backup exportieren (.json)": "Export backup (.json)",
+  "Backup importieren": "Import backup",
+  "Neustart:": "Reset:",
+  "Löscht alle gespeicherten Daten inkl. API-Key und öffnet wieder das leere Setup.": "Deletes all saved data, including the API key, and opens a fresh setup.",
+  "Alle lokalen Daten löschen": "Delete all local data",
+  "Sprache / Language": "Language",
+  "Farbschema wechseln": "Switch color theme",
+  "Profil speichern!": "Profile saved!",
+  "Betreffzeile kopieren": "Copy subject",
+  "E-Mail-Adresse kopieren": "Copy email address",
+  "Lebenslauf-Vorschau": "Resume preview",
+  "Verlauf durchsuchen": "Search history",
+  "Nach Status filtern": "Filter by status",
+  "Firma, Bereich oder E-Mail...": "Company, role or email...",
+  "Leer lassen für Offline-Modus": "Leave blank for offline mode",
+  "z. B. 11. Klasse Fachoberschule (Wirtschaft)": "e.g. 11th grade, business-focused school",
+  "z. B. 01.09.2027 – 31.01.2028 im Wechselmodell": "e.g. Sep 1, 2027 – Jan 31, 2028, alternating schedule",
+  "z. B. Word, Excel, PowerPoint, Canva": "e.g. Word, Excel, PowerPoint, Canva",
+  "z. B. Deutsch (Muttersprache), Englisch (B1)": "e.g. German (native), English (B1)",
+  "z. B. meinen Lebenslauf und mein letztes Zeugnis": "e.g. my resume and latest school report",
+  "z. B. Muster GmbH": "e.g. Example Ltd.",
+  "z. B. Muster GmbH, Stadtwerke ...": "e.g. Example Ltd., City Utilities...",
+  "z. B. Max Mustermann": "e.g. Alex Smith",
+  "z. B. name@beispiel.de": "e.g. name@example.com",
+  "TT.MM.JJJJ": "DD.MM.YYYY",
+  "z. B. TT.MM.JJJJ": "e.g. DD.MM.YYYY",
+  "z. B. 0170 0000000": "e.g. +49 170 0000000",
+  "z. B. Musterstraße 12": "e.g. Example Street 12",
+  "z. B. 12345 Musterstadt": "e.g. 12345 Example City",
+  "z. B. Marketing, Verwaltung, IT": "e.g. Marketing, administration, IT",
+  "z. B. Berlin, Hamburg, München": "e.g. Berlin, Hamburg, Munich",
+  "z. B. Müller / Anna": "e.g. Smith / Anna",
+  "z. B. Empfehlung, Produkt genutzt, Tag der offenen Tür besucht ...": "e.g. referral, used a product, attended an open day...",
+  "Hier kannst du Stichpunkte aus einer Stellenanzeige einfügen – die KI greift sie gezielt auf.": "Paste job listing notes here so the AI can use them.",
+  "z. B. Schülerpraktikum im Bereich ..., Mithilfe im Verein ..., Schulprojekt ...": "e.g. school internship, volunteering, school project...",
+  "z. B. Sportverein, Musik, Jugendgruppe, Teamfähigkeit ...": "e.g. sports, music, youth group, teamwork...",
+  "z. B. Marketing, Kundenkontakt, Technik, Organisation": "e.g. marketing, customer service, technology, organization",
+  "z. B. Engagement im Verein, Sprachzertifikat, Erste-Hilfe-Kurs ...": "e.g. volunteering, language certificate, first aid course...",
+  "z. B. Muster GmbH (Marketing)": "e.g. Example Ltd. (Marketing)",
+  "2–3 kurze Sätze zu deinen Stärken und deinem Ziel ...": "2–3 short sentences about your strengths and goals...",
+  "z. B. Schüler/in – Bewerbung um ein Praktikum": "e.g. student applying for an internship",
+  "z. B. 2025 – heute": "e.g. 2025 – present",
+  "z. B. 03/2026 – 07/2026": "e.g. 03/2026 – 07/2026",
+  "Schule / Abschluss": "School / qualification",
+  "Rolle / Praktikum": "Role / internship",
+  "Unternehmen / Ort": "Company / location",
+  "Tätigkeiten (Stichpunkte)": "Responsibilities (bullet points)",
+  "Ort": "Location",
+  "Schwerpunkte / Notendurchschnitt": "Focus / grade average",
+  "z. B. Excel, Canva": "e.g. Excel, Canva",
+  "z. B. Gut / Sehr gut": "e.g. Good / Very good",
+  "z. B. Englisch": "e.g. English",
+  "z. B. B1 / Fließend": "e.g. B1 / Fluent",
+  "Profil gespeichert! Du kannst jetzt sofort loslegen.": "Profile saved! You can get started now.",
+  "Profil gespeichert!": "Profile saved!",
+  "Bitte gib zuerst den Namen des Unternehmens ein.": "Please enter the company name first.",
+  "Bewerbung wurde erstellt!": "Application created!",
+  "Vorlage generiert (Offline-Modus).": "Template generated (offline mode).",
+  "Aus Offline-Vorlage erstellt.": "Created from offline template.",
+  "Erstelle zuerst ein Anschreiben.": "Create a cover letter first.",
+  "Für KI-Feinschliff wird ein Gemini API-Key benötigt.": "A Gemini API key is required for AI refinement.",
+  "KI-Feinschliff fertig!": "AI refinement complete!",
+  "Änderung rückgängig gemacht.": "Change undone.",
+  "Noch keine Einträge.": "No entries yet.",
+  "Noch keine Einträge – klicke auf „+ Station“.": "No entries yet – click “+ Add entry”.",
+  "Keine Bewerbungen in dieser Ansicht vorhanden.": "No applications in this view.",
+  "Sichere dein Profil, deinen Lebenslauf und deinen Verlauf als JSON-Datei. Dein API-Key wird aus Sicherheitsgründen": "Export your profile, resume, and history as a JSON file. For security, your API key is",
+  "nie": "never",
+  "mit exportiert.": "included in the backup.",
+  "Laden": "Load",
+  "Notiz (z. B. angerufen am ...)": "Note (e.g. called on...)",
+  "Unbenannt": "Unnamed",
+  "keine E-Mail": "no email",
+  "Verlauf geleert.": "History cleared.",
+  "Eingabefelder geleert.": "Fields cleared.",
+  "Name und eine gültige E-Mail-Adresse sind Pflichtfelder.": "Name and a valid email address are required.",
+  "Lebenslauf wurde optimiert!": "Resume optimized!",
+  "KI formuliert Kurzprofil...": "AI is drafting your summary...",
+  "KI optimiert Lebenslauf-Texte...": "AI is optimizing resume text...",
+  "Foto konnte nicht gelesen werden.": "Could not read photo.",
+  "Datei ist kein gültiges Bild.": "File is not a valid image.",
+  "Backup erfolgreich importiert!": "Backup imported successfully!",
+  "Alle Daten gelöscht – frischer Start!": "All data deleted – starting fresh!",
+  "Modus 1 aktiv: Läuft komplett ohne API-Key im Browser.": "Mode 1 active: Runs entirely in your browser without an API key.",
+  "Modus 2 aktiv: Prüft WebGPU für lokale Browser-KI ohne API-Key.": "Mode 2 active: Checking WebGPU for local browser AI without an API key.",
+  "Modus 3 aktiv: Nutzt deinen eingegebenen Gemini API-Key.": "Mode 3 active: Uses the Gemini API key you entered.",
+  "Anschreiben lokal ohne API-Key erstellt.": "Cover letter created locally without an API key.",
+  "Kein API-Key eingegeben – stattdessen wurde der lokale Vorlagen-Generator verwendet.": "No API key entered – the local template generator was used instead.",
+  "Sende Anfrage an die Gemini API...": "Sending request to the Gemini API...",
+  "Anschreiben erfolgreich mit Gemini erstellt.": "Cover letter successfully created with Gemini.",
+  "Dein Browser unterstützt kein WebGPU für lokale Browser-KI. Nutze den lokalen Vorlagen-Generator oder Modus 3.": "Your browser does not support WebGPU for local AI. Use the local template generator or mode 3.",
+  "Lokale Browser-KI ist als Modul vorbereitet – aktuell wird der sofortige Vorlagen-Text ausgegeben.": "Local browser AI is planned; the instant template is used for now."
+};
+const UI_TRANSLATIONS_DE = Object.fromEntries(
+  Object.entries(UI_TRANSLATIONS_EN).map(([german, english]) => [english, german])
+);
+
+function translateUiText(value, language) {
+  const map = language === "en" ? UI_TRANSLATIONS_EN : UI_TRANSLATIONS_DE;
+  const trimmed = value.trim();
+  const translated = map[trimmed];
+  return translated ? value.replace(trimmed, translated) : value;
+}
+
+function applyUiLanguage(language) {
+  const selectedLanguage = language === "en" ? "en" : "de";
+  document.documentElement.lang = selectedLanguage;
+  document.title = selectedLanguage === "en"
+    ? "Application Studio | AI Cover Letters & Resume"
+    : "Bewerbungs-Studio | KI-Anschreiben & Lebenslauf";
+  document.querySelectorAll(".language-selector").forEach((select) => {
+    select.value = selectedLanguage;
+  });
+
+  translateUiNode(document.body, selectedLanguage);
+  if (typeof state !== "undefined") updateHeaderSubtitle();
+}
+
+function translateUiNode(root, language) {
+  if (root.nodeType === Node.TEXT_NODE) {
+    const parent = root.parentElement;
+    if (parent?.closest("#printLetterArea")) return;
+    if (parent?.closest("#hist_list") && !parent.closest("p, button, option")) return;
+    if (parent?.closest("#cvPreview") && !parent.closest("h3, em")) return;
+    const translated = translateUiText(root.nodeValue, language);
+    if (translated !== root.nodeValue) root.nodeValue = translated;
+    return;
+  }
+
+  if (root.nodeType !== Node.ELEMENT_NODE) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parent = node.parentElement;
+    if (parent.closest("#printLetterArea")) continue;
+    if (parent.closest("#hist_list") && !parent.closest("p, button, option")) continue;
+    if (parent.closest("#cvPreview") && !parent.closest("h3, em")) continue;
+    const translated = translateUiText(node.nodeValue, language);
+    if (translated !== node.nodeValue) node.nodeValue = translated;
+  }
+
+  const elements = [root, ...root.querySelectorAll("[placeholder], [title], [aria-label]")];
+  elements.forEach((element) => {
+    if (element.closest("#printLetterArea")) return;
+    ["placeholder", "title", "aria-label"].forEach((attribute) => {
+      if (element.closest("#hist_list") && !(element.matches("input") && attribute === "placeholder")) return;
+      if (element.hasAttribute(attribute)) {
+        const current = element.getAttribute(attribute);
+        const translated = translateUiText(current, language);
+        if (translated !== current) element.setAttribute(attribute, translated);
+      }
+    });
+  });
+}
+
+function setupLanguageSelector() {
+  let language = "de";
+  try {
+    language = localStorage.getItem(UI_LANGUAGE_KEY) || "de";
+  } catch {
+    // The app can still use the selected language for this session.
+  }
+  applyUiLanguage(language);
+
+  document.querySelectorAll(".language-selector").forEach((select) => {
+    select.addEventListener("change", () => {
+      const nextLanguage = select.value === "en" ? "en" : "de";
+      applyUiLanguage(nextLanguage);
+      try {
+        localStorage.setItem(UI_LANGUAGE_KEY, nextLanguage);
+      } catch {
+        showToast(
+          nextLanguage === "en"
+            ? "Language preference could not be saved; it will reset after closing the app."
+            : "Sprache konnte nicht gespeichert werden; sie gilt nur für diese Sitzung.",
+          "error"
+        );
+      }
+    });
+  });
+
+  const observer = new MutationObserver((mutations) => {
+    const activeLanguage = document.documentElement.lang;
+    mutations.forEach((mutation) => {
+      mutation.addedNodes.forEach((node) => translateUiNode(node, activeLanguage));
+    });
+  });
+  observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+}
+
 function generateId() {
   return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
@@ -500,9 +864,12 @@ function enterMainApp() {
 }
 
 function updateHeaderSubtitle() {
+  const language = document.documentElement.lang;
+  const greeting = language === "en" ? "Hello" : "Hallo";
+  const applicationType = translateUiText(state.profile.applicationType, language);
   $("headerSubtitle").textContent = state.profile.fullName
-    ? `Hallo ${state.profile.fullName} · ${state.profile.applicationType}`
-    : "KI-Anschreiben, E-Mail-Recherche & Lebenslauf-Builder";
+    ? `${greeting} ${state.profile.fullName} · ${applicationType}`
+    : translateUiText("KI-Anschreiben, E-Mail-Recherche & Lebenslauf-Builder", language);
 }
 
 function openEmptyOnboarding() {
@@ -1870,6 +2237,7 @@ function handleResetAll() {
  * 11. EVENT-LISTENER & APP-START
  * -------------------------------------------------------------------*/
 document.addEventListener("DOMContentLoaded", () => {
+  setupLanguageSelector();
   initTheme();
   initTabs();
   loadState();
