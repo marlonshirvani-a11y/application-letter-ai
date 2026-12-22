@@ -1,0 +1,6 @@
+# Persönliche Exporte / Backups niemals auf GitHub hochladen!
+bewerbungs-studio-backup*.json
+bewerbungen-verlauf*.csv
+anschreiben-*.txt
+lebenslauf-*.html
+.DS_Store
