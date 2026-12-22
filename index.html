@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bewerbungs-Studio | KI-Anschreiben &amp; Lebenslauf</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="light">
+
+  <!-- Toast-Benachrichtigungen (ersetzen störende Browser-Popups) -->
+  <div id="toastContainer" class="toast-container no-print" aria-live="polite"></div>
+
+  <!-- =========================================================
+       ONBOARDING-WIZARD (komplett leer beim ersten Start)
+       ========================================================= -->
+  <section id="onboardingOverlay" class="onboarding-overlay no-print hidden" aria-label="Ersteinrichtung">
+    <div class="onboarding-card">
+      <div class="onboarding-header">
+        <div>
+          <span class="badge accent">Ersteinrichtung</span>
+          <h1>Willkommen im Bewerbungs-Studio</h1>
+          <p>Fülle dein Profil einmalig aus. Alle Angaben bleiben ausschließlich lokal in deinem Browser.</p>
+        </div>
+        <button type="button" class="btn ghost small theme-toggle-btn" title="Farbschema wechseln" aria-label="Farbschema wechseln">🌙 Dark</button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar">
+          <div id="ob_progressFill" class="progress-fill" style="width: 33%;"></div>
+        </div>
+        <span id="ob_stepLabel" class="hint">Schritt 1 von 3 – Persönliche Daten</span>
+      </div>
+
+      <div id="ob_error" class="error-box hidden" role="alert"></div>
+
+      <!-- Schritt 1 -->
+      <div class="ob-step" data-step="1">
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="ob_fullName">Vollständiger Name *</label>
+            <input id="ob_fullName" type="text" placeholder="z. B. Max Mustermann" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="ob_applicationType">Gesuchte Bewerbungsart</label>
+            <select id="ob_applicationType">
+              <option value="Praktikum">Praktikum</option>
+              <option value="Ausbildung">Ausbildung</option>
+              <option value="Ferienjob">Ferienjob</option>
+              <option value="Schüler- / Nebenjob">Schüler- / Nebenjob</option>
+              <option value="Freiwilliges Soziales Jahr (FSJ)">Freiwilliges Soziales Jahr (FSJ)</option>
+              <option value="Festanstellung">Festanstellung</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ob_birthDate">Geburtsdatum (optional)</label>
+            <input id="ob_birthDate" type="text" placeholder="z. B. TT.MM.JJJJ" />
+          </div>
+          <div class="field">
+            <label for="ob_email">E-Mail-Adresse *</label>
+            <input id="ob_email" type="email" placeholder="z. B. name@beispiel.de" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="ob_phone">Telefonnummer (optional)</label>
+            <input id="ob_phone" type="tel" placeholder="z. B. 0170 0000000" />
+          </div>
+          <div class="field">
+            <label for="ob_street">Straße &amp; Hausnummer (optional)</label>
+            <input id="ob_street" type="text" placeholder="z. B. Musterstraße 12" />
+          </div>
+          <div class="field">
+            <label for="ob_city">PLZ &amp; Ort (optional)</label>
+            <input id="ob_city" type="text" placeholder="z. B. 12345 Musterstadt" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Schritt 2 -->
+      <div class="ob-step hidden" data-step="2">
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="ob_schoolOrStatus">Aktuelle Schule / Klasse / Zweig oder Status *</label>
+            <input id="ob_schoolOrStatus" type="text" placeholder="z. B. 11. Klasse Fachoberschule (Wirtschaft)" />
+          </div>
+          <div class="field span-2">
+            <label for="ob_period">Gewünschter Zeitraum &amp; Modell (optional)</label>
+            <input id="ob_period" type="text" placeholder="z. B. 01.09.2027 – 31.01.2028 im Wechselmodell" />
+          </div>
+          <div class="field span-2">
+            <label for="ob_experienceSummary">Bisherige Erfahrungen / Praktika / Projekte</label>
+            <textarea id="ob_experienceSummary" placeholder="z. B. Schülerpraktikum im Bereich ..., Mithilfe im Verein ..., Schulprojekt ..."></textarea>
+          </div>
+          <div class="field">
+            <label for="ob_skills">Kenntnisse (Komma-getrennt)</label>
+            <input id="ob_skills" type="text" placeholder="z. B. Word, Excel, PowerPoint, Canva" />
+          </div>
+          <div class="field">
+            <label for="ob_languages">Sprachen (Komma-getrennt)</label>
+            <input id="ob_languages" type="text" placeholder="z. B. Deutsch (Muttersprache), Englisch (B1)" />
+          </div>
+          <div class="field span-2">
+            <label for="ob_hobbies">Ehrenamt / Hobbys / Stärken</label>
+            <textarea id="ob_hobbies" placeholder="z. B. Sportverein, Musik, Jugendgruppe, Teamfähigkeit ..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schritt 3 -->
+      <div class="ob-step hidden" data-step="3">
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="ob_interests">Besondere Interessen (werden von der KI an jede Firma angepasst)</label>
+            <input id="ob_interests" type="text" placeholder="z. B. Marketing, Kundenkontakt, Technik, Organisation" />
+          </div>
+          <div class="field span-2">
+            <label for="ob_attachments">Übliche Anhänge</label>
+            <input id="ob_attachments" type="text" placeholder="z. B. meinen Lebenslauf und mein letztes Zeugnis" />
+          </div>
+          <div class="field span-2 divider-top">
+            <p class="hint"><strong>Optional – KI-Funktion aktivieren:</strong> Du kannst direkt ohne Key starten (Offline-Vorlage) oder deinen eigenen Gemini API-Key eintragen. Prüfe den aktuell verfügbaren Modellnamen bei Bedarf in Google AI Studio.</p>
+          </div>
+          <div class="field">
+            <label for="ob_apiKey">Gemini API-Key (optional)</label>
+            <input id="ob_apiKey" type="password" placeholder="Leer lassen für Offline-Modus" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="ob_model">Gemini-Modellname</label>
+            <input id="ob_model" type="text" list="geminiModels" value="gemini-2.0-flash" />
+          </div>
+          <div class="field span-2">
+            <label class="checkbox-label">
+              <input id="ob_rememberKey" type="checkbox" />
+              API-Key lokal in diesem Browser merken (auf geteilten Geräten besser auslassen)
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="ob-footer">
+        <button id="ob_prev" type="button" class="btn secondary hidden">← Zurück</button>
+        <div class="spacer"></div>
+        <button id="ob_next" type="button" class="btn primary">Weiter →</button>
+        <button id="ob_finish" type="button" class="btn success hidden">Profil speichern &amp; starten ✓</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modell-Vorschläge (jederzeit frei überschreibbar) -->
+  <datalist id="geminiModels">
+    <option value="gemini-2.0-flash"></option>
+    <option value="gemini-2.5-flash"></option>
+    <option value="gemini-1.5-flash"></option>
+  </datalist>
+
+  <!-- =========================================================
+       HAUPTANWENDUNG
+       ========================================================= -->
+  <div id="appShell" class="container hidden">
+    <header class="app-header no-print">
+      <div class="brand">
+        <h1>Bewerbungs-Studio</h1>
+        <p id="headerSubtitle">KI-Anschreiben, E-Mail-Recherche &amp; Lebenslauf-Builder</p>
+      </div>
+      <div class="header-actions">
+        <span id="aiModeBadge" class="badge neutral">Offline-Vorlage</span>
+        <button type="button" class="btn ghost small theme-toggle-btn" title="Farbschema wechseln" aria-label="Farbschema wechseln">🌙 Dark</button>
+      </div>
+    </header>
+
+    <!-- Tab-Navigation -->
+    <nav class="tabs no-print" role="tablist" aria-label="Bereiche">
+      <button id="tabBtn-letter" type="button" class="tab-btn active" data-tab="letter" role="tab" aria-selected="true" aria-controls="tab-letter">✍️ Anschreiben</button>
+      <button id="tabBtn-resume" type="button" class="tab-btn" data-tab="resume" role="tab" aria-selected="false" aria-controls="tab-resume">📄 Lebenslauf</button>
+      <button id="tabBtn-history" type="button" class="tab-btn" data-tab="history" role="tab" aria-selected="false" aria-controls="tab-history">🗂️ Verlauf</button>
+      <button id="tabBtn-profile" type="button" class="tab-btn" data-tab="profile" role="tab" aria-selected="false" aria-controls="tab-profile">⚙️ Profil &amp; KI</button>
+    </nav>
+
+    <!-- ==================== TAB 1: ANSCHREIBEN ==================== -->
+    <main id="tab-letter" class="tab-panel no-print" role="tabpanel" aria-labelledby="tabBtn-letter">
+      <div class="main-grid">
+        <!-- Linke Spalte: Eingaben -->
+        <section class="card">
+          <div class="card-header">
+            <h2>1. Unternehmen &amp; Ziel</h2>
+            <button id="btn_clearDraft" type="button" class="btn ghost small">Felder leeren</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="field span-2">
+              <label for="gen_company">Name des Unternehmens *</label>
+              <input id="gen_company" type="text" placeholder="z. B. Muster GmbH, Stadtwerke ..." />
+            </div>
+            <div class="field">
+              <label for="gen_position">Abteilung / Rolle (optional)</label>
+              <input id="gen_position" type="text" placeholder="z. B. Marketing, Verwaltung, IT" />
+            </div>
+            <div class="field">
+              <label for="gen_location">Ort / Standort (optional)</label>
+              <input id="gen_location" type="text" placeholder="z. B. Berlin, Hamburg, München" />
+            </div>
+            <div class="field">
+              <label for="gen_salutationType">Anrede</label>
+              <select id="gen_salutationType">
+                <option value="neutral">Damen und Herren</option>
+                <option value="frau">Frau ...</option>
+                <option value="herr">Herr ...</option>
+                <option value="du">Per „Du“ (Start-up)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="gen_contactName">Name Ansprechpartner (optional)</label>
+              <input id="gen_contactName" type="text" placeholder="z. B. Müller / Anna" />
+            </div>
+            <div class="field">
+              <label for="gen_tone">Tonfall</label>
+              <select id="gen_tone">
+                <option value="authentisch">Freundlich &amp; authentisch</option>
+                <option value="formell">Klassisch &amp; formell</option>
+                <option value="modern">Modern &amp; engagiert</option>
+                <option value="direkt">Kurz &amp; auf den Punkt</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="gen_length">Länge</label>
+              <select id="gen_length">
+                <option value="kurz">Kurz (~150 Wörter)</option>
+                <option value="standard" selected>Standard (~230 Wörter)</option>
+                <option value="ausfuehrlich">Ausführlich (~310 Wörter)</option>
+              </select>
+            </div>
+            <div class="field span-2">
+              <label for="gen_hook">Persönlicher Bezug / Warum diese Firma? (optional)</label>
+              <textarea id="gen_hook" placeholder="z. B. Empfehlung, Produkt genutzt, Tag der offenen Tür besucht ..."></textarea>
+            </div>
+            <div class="field span-2">
+              <label for="gen_jobText">Stellenanzeige / Text von der Website (optional)</label>
+              <textarea id="gen_jobText" placeholder="Hier kannst du Stichpunkte aus einer Stellenanzeige einfügen – die KI greift sie gezielt auf."></textarea>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="btn_generate" type="button" class="btn primary full-mobile">
+              <span id="gen_spinner" class="spinner hidden"></span>
+              <span id="gen_btnText">✨ Bewerbung &amp; E-Mail generieren</span>
+            </button>
+          </div>
+          <p class="hint">Tipp: Im Eingabefeld kannst du auch <strong>Strg + Enter</strong> drücken.</p>
+          <p id="gen_status" class="status-line" aria-live="polite"></p>
+        </section>
+
+        <!-- Rechte Spalte: Ergebnis -->
+        <section class="card">
+          <div class="card-header">
+            <h2>2. Dein Ergebnis</h2>
+            <span id="out_stats" class="hint">0 Wörter</span>
+          </div>
+
+          <label for="out_email">Bewerbungs- / Kontakt-E-Mail</label>
+          <div class="inline-group">
+            <input id="out_email" type="text" placeholder="Wird mit KI-Key automatisch gesucht ..." />
+            <button id="btn_copyEmail" type="button" class="btn secondary small" aria-label="E-Mail-Adresse kopieren">Kopieren</button>
+          </div>
+          <div class="email-meta">
+            <span id="out_emailTypeBadge" class="badge neutral hidden"></span>
+            <span id="out_emailHint" class="hint"></span>
+          </div>
+          <div id="out_sourcesWrap" class="sources-wrap hidden">
+            <span class="hint"><strong>Quellen prüfen:</strong></span>
+            <div id="out_sourcesList" class="sources-list"></div>
+          </div>
+
+          <details id="out_insightsBox" class="insights-box hidden">
+            <summary>🔎 KI-Recherche: Firmeninfos, Branchen-Match &amp; Gesprächs-Tipps</summary>
+            <div id="out_insightsContent" class="insights-content"></div>
+          </details>
+
+          <label for="out_subject">Betreffzeile</label>
+          <div class="inline-group">
+            <input id="out_subject" type="text" placeholder="Wird automatisch erstellt ..." />
+            <button id="btn_copySubject" type="button" class="btn secondary small" aria-label="Betreffzeile kopieren">Kopieren</button>
+          </div>
+
+          <label for="out_letter">Anschreiben (jederzeit frei bearbeitbar)</label>
+          <textarea id="out_letter" class="output-box" placeholder="Starte links die Generierung – hier erscheint dein individuelles Anschreiben."></textarea>
+          <div id="out_placeholderWarning" class="warning-inline hidden"></div>
+
+          <!-- KI-Feinschliff + Rückgängig -->
+          <div class="refine-bar">
+            <span class="hint">KI-Feinschliff:</span>
+            <button type="button" class="btn ghost small refine-btn" data-refine="human">Menschlicher</button>
+            <button type="button" class="btn ghost small refine-btn" data-refine="formal">Formeller</button>
+            <button type="button" class="btn ghost small refine-btn" data-refine="shorter">Kürzer</button>
+            <button type="button" class="btn ghost small refine-btn" data-refine="company">Mehr Firmenbezug</button>
+            <button type="button" class="btn ghost small refine-btn" data-refine="grammar">Korrekturlesen</button>
+            <button id="btn_undoRefine" type="button" class="btn ghost small" disabled title="Letzte KI-Änderung rückgängig machen">↩ Rückgängig</button>
+          </div>
+
+          <div class="btn-row">
+            <button id="btn_copyLetter" type="button" class="btn success">Text kopieren</button>
+            <a id="btn_mailto" class="btn primary" href="mailto:">In E-Mail-App</a>
+            <button id="btn_downloadTxt" type="button" class="btn secondary">.txt</button>
+            <button id="btn_printLetter" type="button" class="btn secondary">Als PDF drucken</button>
+            <button id="btn_saveHistory" type="button" class="btn ghost">Im Verlauf sichern</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 2: LEBENSLAUF ==================== -->
+    <section id="tab-resume" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtn-resume">
+      <div class="resume-grid">
+        <!-- Linke Spalte: Editor -->
+        <div class="stack no-print">
+          <div class="card">
+            <h2>Design &amp; Kopfzeile</h2>
+            <div class="form-grid">
+              <div class="field">
+                <label for="cv_layout">Layout</label>
+                <select id="cv_layout">
+                  <option value="modern">Modern (zweispaltig)</option>
+                  <option value="classic">Klassisch (einspaltig)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cv_accentColor">Akzentfarbe</label>
+                <input id="cv_accentColor" type="color" value="#2563eb" />
+              </div>
+              <div class="field span-2">
+                <label for="cv_headline">Untertitel / Ziel (z. B. Schüler der 11. Klasse)</label>
+                <input id="cv_headline" type="text" placeholder="z. B. Schüler/in – Bewerbung um ein Praktikum" />
+              </div>
+              <div class="field span-2">
+                <label for="cv_photoInput">Bewerbungsfoto (JPG/PNG/WebP, bleibt lokal &amp; wird komprimiert)</label>
+                <div class="inline-group">
+                  <input id="cv_photoInput" type="file" accept="image/png,image/jpeg,image/webp" />
+                  <button id="btn_removePhoto" type="button" class="btn ghost small">Entfernen</button>
+                </div>
+              </div>
+              <div class="field span-2">
+                <div class="label-row">
+                  <label for="cv_summary">Kurzprofil / Über mich (optional)</label>
+                  <button id="btn_aiSummary" type="button" class="btn ghost small">✨ KI formulieren</button>
+                </div>
+                <textarea id="cv_summary" placeholder="2–3 kurze Sätze zu deinen Stärken und deinem Ziel ..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Schulbildung</h2>
+              <button id="btn_addEdu" type="button" class="btn secondary small">+ Station</button>
+            </div>
+            <div id="cv_eduList" class="dynamic-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Praktika, Jobs &amp; Projekte</h2>
+              <button id="btn_addExp" type="button" class="btn secondary small">+ Station</button>
+            </div>
+            <div id="cv_expList" class="dynamic-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Kenntnisse &amp; IT</h2>
+              <button id="btn_addSkill" type="button" class="btn secondary small">+ Kenntnis</button>
+            </div>
+            <div id="cv_skillsList" class="dynamic-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Sprachen</h2>
+              <button id="btn_addLang" type="button" class="btn secondary small">+ Sprache</button>
+            </div>
+            <div id="cv_langList" class="dynamic-list"></div>
+          </div>
+
+          <div class="card">
+            <h2>Ehrenamt, Hobbys &amp; Zertifikate</h2>
+            <textarea id="cv_extras" placeholder="z. B. Engagement im Verein, Sprachzertifikat, Erste-Hilfe-Kurs ..."></textarea>
+            <div class="divider-top">
+              <label for="cv_targetCompany">Optional: Lebenslauf auf Ziel-Firma optimieren</label>
+              <div class="inline-group">
+                <input id="cv_targetCompany" type="text" placeholder="z. B. Muster GmbH (Marketing)" />
+                <button id="btn_aiOptimizeCv" type="button" class="btn primary small">✨ KI optimieren</button>
+              </div>
+              <p class="hint">Die KI überarbeitet dein Kurzprofil und deine Tätigkeits-Stichpunkte sauber und fehlerfrei.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rechte Spalte: Live-A4-Vorschau -->
+        <div class="cv-preview-column">
+          <div class="card no-print preview-toolbar">
+            <span><strong>Live-A4-Vorschau</strong> (zieht Kontaktdaten aus deinem Profil)</span>
+            <div class="btn-row-tight">
+              <button id="btn_downloadCvHtml" type="button" class="btn secondary small">HTML speichern</button>
+              <button id="btn_printCv" type="button" class="btn primary small">🖨️ Als PDF drucken</button>
+            </div>
+          </div>
+
+          <div class="cv-paper-wrap">
+            <article id="cvPreview" class="cv-paper layout-modern" aria-label="Lebenslauf-Vorschau"></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: VERLAUF ==================== -->
+    <section id="tab-history" class="tab-panel hidden no-print" role="tabpanel" aria-labelledby="tabBtn-history">
+      <div class="stats-row">
+        <div class="stat-card"><span class="stat-num" id="hist_total">0</span><span class="stat-label">Gesamt</span></div>
+        <div class="stat-card"><span class="stat-num" id="hist_sent">0</span><span class="stat-label">Abgesendet</span></div>
+        <div class="stat-card"><span class="stat-num" id="hist_replies">0</span><span class="stat-label">Rückmeldungen</span></div>
+        <div class="stat-card"><span class="stat-num" id="hist_offers">0</span><span class="stat-label">Zusagen</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header wrap">
+          <h2>Bewerbungs-Verlauf</h2>
+          <div class="inline-group wrap">
+            <input id="hist_search" type="search" placeholder="Firma, Bereich oder E-Mail..." aria-label="Verlauf durchsuchen" />
+            <select id="hist_filter" aria-label="Nach Status filtern">
+              <option value="all">Alle Status</option>
+              <option value="Entwurf">Entwurf</option>
+              <option value="Abgesendet">Abgesendet</option>
+              <option value="Antwort">Antwort</option>
+              <option value="Zusage">Zusage</option>
+              <option value="Absage">Absage</option>
+            </select>
+            <button id="btn_exportCsv" type="button" class="btn secondary small">CSV-Export</button>
+            <button id="btn_clearHistory" type="button" class="btn ghost small">Alle löschen</button>
+          </div>
+        </div>
+        <div id="hist_list" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PROFIL & KI ==================== -->
+    <section id="tab-profile" class="tab-panel hidden no-print" role="tabpanel" aria-labelledby="tabBtn-profile">
+      <div class="main-grid">
+        <div class="card">
+          <h2>Persönliches Profil</h2>
+          <div class="form-grid">
+            <div class="field span-2">
+              <label for="pf_fullName">Vollständiger Name *</label>
+              <input id="pf_fullName" type="text" placeholder="z. B. Max Mustermann" />
+            </div>
+            <div class="field">
+              <label for="pf_applicationType">Bewerbungsart</label>
+              <select id="pf_applicationType">
+                <option value="Praktikum">Praktikum</option>
+                <option value="Ausbildung">Ausbildung</option>
+                <option value="Ferienjob">Ferienjob</option>
+                <option value="Schüler- / Nebenjob">Schüler- / Nebenjob</option>
+                <option value="Freiwilliges Soziales Jahr (FSJ)">Freiwilliges Soziales Jahr (FSJ)</option>
+                <option value="Festanstellung">Festanstellung</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pf_birthDate">Geburtsdatum</label>
+              <input id="pf_birthDate" type="text" placeholder="TT.MM.JJJJ" />
+            </div>
+            <div class="field">
+              <label for="pf_email">E-Mail-Adresse *</label>
+              <input id="pf_email" type="email" />
+            </div>
+            <div class="field">
+              <label for="pf_phone">Telefonnummer</label>
+              <input id="pf_phone" type="tel" />
+            </div>
+            <div class="field">
+              <label for="pf_street">Straße &amp; Hausnummer</label>
+              <input id="pf_street" type="text" />
+            </div>
+            <div class="field">
+              <label for="pf_city">PLZ &amp; Ort</label>
+              <input id="pf_city" type="text" />
+            </div>
+            <div class="field span-2">
+              <label for="pf_schoolOrStatus">Schule / Klasse / Zweig oder Status *</label>
+              <input id="pf_schoolOrStatus" type="text" />
+            </div>
+            <div class="field span-2">
+              <label for="pf_period">Zeitraum &amp; Modell</label>
+              <input id="pf_period" type="text" />
+            </div>
+            <div class="field span-2">
+              <label for="pf_experienceSummary">Bisherige Erfahrungen / Praktika</label>
+              <textarea id="pf_experienceSummary"></textarea>
+            </div>
+            <div class="field">
+              <label for="pf_skills">Kenntnisse</label>
+              <input id="pf_skills" type="text" />
+            </div>
+            <div class="field">
+              <label for="pf_languages">Sprachen</label>
+              <input id="pf_languages" type="text" />
+            </div>
+            <div class="field span-2">
+              <label for="pf_hobbies">Ehrenamt / Hobbys / Stärken</label>
+              <textarea id="pf_hobbies"></textarea>
+            </div>
+            <div class="field span-2">
+              <label for="pf_interests">Interessen (werden an Firmen angepasst)</label>
+              <input id="pf_interests" type="text" />
+            </div>
+            <div class="field span-2">
+              <label for="pf_attachments">Erwähnte Anhänge</label>
+              <input id="pf_attachments" type="text" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="btn_saveProfile" type="button" class="btn primary">Profil speichern</button>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <h2>KI-Einstellungen (Gemini API)</h2>
+            <div class="field">
+              <label for="set_apiKey">API-Key (bleibt lokal – niemals auf GitHub hochladen!)</label>
+              <input id="set_apiKey" type="password" placeholder="Leer lassen für Offline-Modus" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label class="checkbox-label">
+                <input id="set_rememberApiKey" type="checkbox" />
+                API-Key lokal in diesem Browser speichern
+              </label>
+            </div>
+            <div class="field">
+              <label for="set_model">Modellname (in Google AI Studio prüfbar)</label>
+              <input id="set_model" type="text" list="geminiModels" />
+            </div>
+            <div class="btn-row">
+              <button id="btn_saveSettings" type="button" class="btn primary">KI-Einstellungen speichern</button>
+              <button id="btn_testApi" type="button" class="btn secondary">Verbindung testen</button>
+            </div>
+            <p id="set_apiStatus" class="status-line" aria-live="polite"></p>
+          </div>
+
+          <div class="card">
+            <h2>Backup &amp; Datenschutz</h2>
+            <p class="hint">Sichere dein Profil, deinen Lebenslauf und deinen Verlauf als JSON-Datei. Dein API-Key wird aus Sicherheitsgründen <strong>nie</strong> mit exportiert.</p>
+            <div class="btn-row">
+              <button id="btn_exportBackup" type="button" class="btn secondary">Backup exportieren (.json)</button>
+              <label class="btn secondary file-btn">
+                Backup importieren
+                <input id="set_importBackup" type="file" accept=".json,application/json" hidden />
+              </label>
+            </div>
+            <div class="divider-top">
+              <p class="hint"><strong>Neustart:</strong> Löscht alle gespeicherten Daten inkl. API-Key und öffnet wieder das leere Setup.</p>
+              <button id="btn_resetAll" type="button" class="btn danger">Alle lokalen Daten löschen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Unsichtbarer Druckbereich für DIN-Anschreiben -->
+    <article id="printLetterArea" class="print-letter-area"></article>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
